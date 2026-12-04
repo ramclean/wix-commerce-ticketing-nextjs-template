@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @font-face {
-  font-display: block;
+  font-display: swap;
   font-family: Avenir-LT-W01_35-Light1475496;
   src: url(//static.parastorage.com/services/third-party/fonts/user-site-fonts/fonts/edefe737-dc78-4aa3-ad03-3c6f908330ed.eot?#iefix);
   src: url(//static.parastorage.com/services/third-party/fonts/user-site-fonts/fonts/edefe737-dc78-4aa3-ad03-3c6f908330ed.eot?#iefix)
@@ -19,12 +19,14 @@
 }
 
 @font-face {
+  font-display: swap;
   font-family: 'Helvetica-W01-Light';
   src: url('//static.parastorage.com/services/third-party/fonts/user-site-fonts/fonts/03805817-4611-4dbc-8c65-0f73031c3973.woff')
     format('woff');
 }
 
 @font-face {
+  font-display: swap;
   font-family: 'Poppins-SemiBold';
   font-weight: 700;
   src: url('//fonts.gstatic.com/s/poppins/v5/aDjpMND83pDErGXlVEr-Sfk_vArhqVIZ0nv9q090hN8.woff2')
@@ -114,12 +116,27 @@
 
 html,
 body {
+  max-width: 100%;
+  overflow-x: hidden;
   padding: 0;
   margin: 0;
   font: normal normal normal 18px/1.4em avenir-lt-w01_35-light1475496,
     sans-serif;
   @apply text-black;
   @apply font-helvetica;
+}
+
+html {
+  overflow-x: clip;
+}
+
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
 }
 
 a {
@@ -132,7 +149,7 @@ a {
 }
 
 body {
-  overflow-x: hidden;
+  max-width: 100%;
 }
 
 h1,

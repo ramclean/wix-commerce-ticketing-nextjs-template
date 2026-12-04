@@ -28,6 +28,8 @@ export function ImageGalleryClient({ items }: { items: products.MediaItem[] }) {
               <img
                 src={media.image?.url}
                 alt={media.image?.altText || 'Lughole shop item'}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
               />
             </div>
           ))}

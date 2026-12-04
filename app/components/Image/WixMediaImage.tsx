@@ -41,7 +41,8 @@ export function WixMediaImage({
         <Image
           {...styleProps}
           src={imageUrl}
-          quality={90}
+          quality={80}
+          loading="lazy"
           alt={alt}
           className={`object-cover w-full ${
             !disableZoom ? 'group-hover:scale-110' : ''

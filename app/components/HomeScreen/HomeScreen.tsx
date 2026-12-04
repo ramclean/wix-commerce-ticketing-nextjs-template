@@ -10,7 +10,7 @@ import Link from 'next/link';
 
 export function HomeScreen({ events }: { events: wixEvents.V3Event[] }) {
   return (
-    <div className="mx-auto relative">
+    <div className="relative mx-auto w-full max-w-[100vw] overflow-x-clip">
       <section className="relative overflow-hidden bg-zinc-900">
         <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div

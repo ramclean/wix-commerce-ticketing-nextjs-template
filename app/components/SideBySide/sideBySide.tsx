@@ -90,13 +90,13 @@ const ContentWithImage: React.FC<ContentWithImageProps> = ({
       )}
 
       <div
-        className={`flex gap-2 sm:gap-14 px-4 lg:px-8     ${
+        className={`flex min-w-0 gap-2 px-4 sm:gap-14 lg:px-8     ${
           reverse
             ? 'flex-col-reverse sm:flex-row-reverse'
             : 'flex-col sm:flex-row'
         }`}
       >
-        <div className="text-custom-1 text-center sm:text-left pt-10 sm:py-20 w-full sm:w-1/2">
+        <div className="text-custom-1 min-w-0 w-full flex-1 text-center pt-10 sm:py-20 sm:text-left">
           <h1 className="uppercase lg:text-7xl sm:text-4xl md:text-4xl text-center sm:text-left text-black max-w-full overflow-hidden">
             {title}
           </h1>
@@ -132,7 +132,7 @@ const ContentWithImage: React.FC<ContentWithImageProps> = ({
         </div>
 
         <div
-          className={`mt-10 hidden sm:block w-full sm:w-1/2 ${backgroundColor}`}
+          className={`mt-10 hidden min-w-0 w-full flex-1 sm:block ${backgroundColor}`}
         >
           <Image
             src={mainImage}

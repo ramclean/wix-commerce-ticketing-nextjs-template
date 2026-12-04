@@ -29,11 +29,11 @@ export const Events = ({ events }: { events: wixEvents.V3Event[] }) => {
                 className={` transition-all duration-300 ease-out ${
                   expendEventDescription[event._id!]
                     ? 'w-full overflow-hidden'
-                    : 'w-full max-w-fit '
+                    : 'w-full min-w-0'
                 }`}
               >
-                <div className="flex flex-col min-w-fit sm:flex-row overflow-hidden sm:gap-4 md:gap-8 relative">
-                  <div className="w-[310px] h-[171px] sm:w-[80px] sm:h-[80px] overflow-hidden transition-opacity duration-300">
+                <div className="relative flex min-w-0 w-full flex-col overflow-hidden sm:flex-row sm:gap-4 md:gap-8">
+                  <div className="h-[171px] w-full max-w-[310px] overflow-hidden transition-opacity duration-300 sm:h-[80px] sm:w-[80px]">
                     <WixMediaImage
                       media={event.mainImage}
                       width={300}

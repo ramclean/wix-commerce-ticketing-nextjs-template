@@ -33,18 +33,21 @@ export function NavBar() {
   const pathname = usePathname();
   const [linkRef, setLinkRef] = useState<LinkProps['href']>(pathname!);
   const toggleOpen = useCallback(
-    () => setIsMenuShown(!isMenuShown),
-    [isMenuShown]
+    () => setIsMenuShown((isShown) => !isShown),
+    []
   );
 
   useEffect(() => {
     if (!isMenuShown) return;
 
-    const originalOverflow = document.body.style.overflow;
+    const originalDocumentOverflow = document.documentElement.style.overflow;
+    const originalBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      document.documentElement.style.overflow = originalDocumentOverflow;
+      document.body.style.overflow = originalBodyOverflow;
     };
   }, [isMenuShown]);
 
@@ -60,23 +63,24 @@ export function NavBar() {
           isMenuShown ? 'Close navigation menu' : 'Open navigation menu'
         }
       >
-        <div
-          className="flex h-12 w-12 flex-col justify-center gap-2"
-          aria-hidden="true"
-        >
+        <div className="relative h-12 w-12" aria-hidden="true">
           <span
-            className={`block h-1.5 w-12 origin-center bg-white transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isMenuShown ? 'translate-y-3 rotate-45' : ''
+            className={`absolute left-0 top-2 block h-1.5 w-12 origin-center bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isMenuShown
+                ? 'top-1/2 -translate-y-1/2 rotate-45'
+                : 'translate-y-0 rotate-0'
             }`}
           />
           <span
-            className={`block h-1.5 w-12 origin-center bg-white transition duration-300 ease-in-out ${
+            className={`absolute inset-x-0 top-1/2 block h-1.5 -translate-y-1/2 bg-white transition-all duration-300 ease-in-out ${
               isMenuShown ? 'scale-x-0 opacity-0' : 'scale-x-100 opacity-100'
             }`}
           />
           <span
-            className={`block h-1.5 w-12 origin-center bg-white transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isMenuShown ? '-translate-y-3 -rotate-45' : ''
+            className={`absolute bottom-2 left-0 block h-1.5 w-12 origin-center bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isMenuShown
+                ? 'bottom-auto top-1/2 -translate-y-1/2 -rotate-45'
+                : 'translate-y-0 rotate-0'
             }`}
           />
         </div>
@@ -85,8 +89,10 @@ export function NavBar() {
         id="site-menu"
         aria-label="Main navigation"
         aria-hidden={!isMenuShown}
-        className={`fixed inset-0 z-40 overflow-x-hidden overflow-y-auto bg-zinc-950 text-white transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isMenuShown ? 'translate-x-0' : 'pointer-events-none translate-x-full'
+        className={`scrollbar-hidden fixed inset-0 z-40 overflow-x-hidden overflow-y-auto bg-zinc-950 text-white transition-[opacity,visibility] duration-500 ease-out ${
+          isMenuShown
+            ? 'visible opacity-100'
+            : 'pointer-events-none invisible opacity-0'
         }`}
       >
         <div className="absolute inset-0">
@@ -94,6 +100,7 @@ export function NavBar() {
             className="object-cover object-center opacity-35"
             src="https://static.wixstatic.com/media/4e0344_fabfb4d720224910a1bba683f675a427~mv2.jpg/v1/fill/w_1296,h_1200,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/4e0344_fabfb4d720224910a1bba683f675a427~mv2.jpg"
             fill
+            loading="lazy"
             sizes="100vw"
             alt="The Lughole crowd"
           />
@@ -101,7 +108,11 @@ export function NavBar() {
           <div className="absolute right-0 top-20 h-96 w-96 rounded-full bg-red-500/20 blur-3xl" />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col px-6 pb-10 pt-28 sm:px-12 sm:pb-14 sm:pt-32 lg:px-20">
+        <div
+          className={`relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col px-6 pb-10 pt-28 transition-transform duration-500 ease-out sm:px-12 sm:pb-14 sm:pt-32 lg:px-20 ${
+            isMenuShown ? 'translate-x-0' : 'translate-x-4'
+          }`}
+        >
           <div
             aria-hidden="true"
             className={`pointer-events-none w-[min(100%,760px)] origin-left transition-all duration-1000 ease-out ${
@@ -115,7 +126,7 @@ export function NavBar() {
               alt=""
               width={2063}
               height={762}
-              priority
+              loading="lazy"
               className="h-auto w-full object-contain object-left"
             />
           </div>
