@@ -1,5 +1,5 @@
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://manage.wix.com/headless-funnel-nextjs/netlify?repository=https://github.com/wix/wix-commerce-ticketing-nextjs-template) &emsp; [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone/hidden?integration-ids=oac_LZ0wUqGylqzgr8bE8a1R7JTE&skippable-integrations=1&build-command=yarn+build&deploymentIds=dpl_9Gtegfcme9RUmTXFvVGrP8BwDGUV&s=https%3A%2F%2Fgithub.com%2Fwix%2Fwix-commerce-ticketing-nextjs-template&demo-image=https%3A%2F%2Fgithub.com%2Fwix%2Fwix-commerce-ticketing-nextjs-template%2Fraw%2Fmain%2Fdocs%2Fmedia%2Ftemplate-showcase.gif&external-id=%7B%22repo%22%3A%22https%3A%2F%2Fgithub.com%2Fwix%2Fwix-commerce-ticketing-nextjs-template%22%2C%22referralInfo%22%3A%22repo-readme_music%22%7D&demo-title=Ticketing+%26+Merch+Starter&demo-description=Artist+Music+Tour+starter+template+with+Wix%E2%80%99s+Event+ticketing+and+Ecommerce+business+solutions.&demo-url=https%3A%2F%2Fvercel.commerce-ticketing-demo.wix.dev&repository-name=wix-commerce-ticketing-nextjs-template&referralInfo=repo-readme_music)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
 # A Wix Events and Wix eCommerce Next.js Music Tour Template
 
 ![Template showcase](./media/template-showcase.gif)
@@ -12,7 +12,7 @@ To integrate the Wix Stores and Wix Events business solutions with the template,
 
 ### Step 1: Create a project on Wix
 
-Create a [new Wix Headless project](https://www.wix.com/intro/headless?ref=netlify_github_music). For instructions on creating a Wix project, see [Create a Wix Headless Project](https://dev.wix.com/docs/go-headless/getting-started/setup/general-setup/create-a-project).
+Create a [new Wix Headless project](https://www.wix.com/intro/headless?ref=headless_github_music). For instructions on creating a Wix project, see [Create a Wix Headless Project](https://dev.wix.com/docs/go-headless/getting-started/setup/general-setup/create-a-project).
 
 When prompted to add functionalities to your new project, select eCommerce and Events:
 
@@ -41,22 +41,8 @@ Authentication credentials are automatically incorporated into the template, mak
 
 ---
 
-##### Netlify
-
-[![Netlify Status](https://api.netlify.com/api/v1/badges/77dd7904-ed54-4adf-bd08-023b3f9287d7/deploy-status)](https://app.netlify.com/sites/wix-commerce-ticketing-nextjs-templat/deploys)
-
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://manage.wix.com/headless-funnel-nextjs/netlify?repository=https://github.com/wix/wix-commerce-ticketing-nextjs-template)
-
-For more information, see [How to Deploy Next.js Sites to Netlify](https://www.netlify.com/blog/2020/11/30/how-to-deploy-next.js-sites-to-netlify/).
-
-You can also view our [live demo site](https://netlify.commerce-ticketing-demo.wix.dev/). 
-
----
-
 ##### Vercel
-![Vercel](https://vercelbadge.vercel.app/api/wix/wix-commerce-ticketing-nextjs-template?style=flat-square)
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone/hidden?integration-ids=oac_LZ0wUqGylqzgr8bE8a1R7JTE&skippable-integrations=1&build-command=yarn+build&deploymentIds=dpl_9Gtegfcme9RUmTXFvVGrP8BwDGUV&s=https%3A%2F%2Fgithub.com%2Fwix%2Fwix-commerce-ticketing-nextjs-template&demo-image=https%3A%2F%2Fgithub.com%2Fwix%2Fwix-commerce-ticketing-nextjs-template%2Fraw%2Fmain%2Fdocs%2Fmedia%2Ftemplate-showcase.gif&external-id=%7B%22repo%22%3A%22https%3A%2F%2Fgithub.com%2Fwix%2Fwix-commerce-ticketing-nextjs-template%22%2C%22referralInfo%22%3A%22repo-readme_music%22%7D&demo-title=Ticketing+%26+Merch+Starter&demo-description=Artist+Music+Tour+starter+template+with+Wix%E2%80%99s+Event+ticketing+and+Ecommerce+business+solutions.&demo-url=https%3A%2F%2Fvercel.commerce-ticketing-demo.wix.dev&repository-name=wix-commerce-ticketing-nextjs-template&referralInfo=repo-readme_music)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
 
 For more information, see [How to Deploy Next.js Sites to Vercel](https://vercel.com/docs/frameworks/nextjs).
 
@@ -161,14 +147,14 @@ To ensure this repo always uses the latest APIs from the Wix JavaScript SDK, the
 ## Part VII: Testing
 
 This repo is preconfigured with [Playwright](https://playwright.dev/) for both functional and UI (screenshots) testing.
-It contains GitHub actions (for PRs) for both Netlify: [netlify-e2e.yml](../.github/workflows/netlify-e2e.yml) and Vercel: [vercel-e2e.yml](../.github/workflows/vercel-e2e.yml).
+It contains a GitHub action for Vercel deployment-status E2E checks: [vercel-e2e.yml](../.github/workflows/vercel-e2e.yml).
 
-Feel free to delete the one you are not using.<br>
-**Note**: there is a `# TODO: change to your site name` in both `YAML` files, please change the site name to the actual site name in the relevant deployment platform
+Update the project-name filter in that workflow after the Vercel project is
+created.
 
 ### Screenshot Testing
 
 This repo includes the screenshots to validate the initial site provided by this repo. Obviously, changing it to your needs would break these tests.<br>
-To update the screenshots simply delete the failing ones under [location](../tests/e2e/__screenshots__), create a pull request and let the PR build fail, then head to `Netlify E2E / netlify-e2e`/`Vercel E2E / vercel-e2e` status checks, and under `Summary`, the screenshots generated by Playwright are available to download and update in the folder [location](../tests/e2e/__screenshots__)
+To update the screenshots simply delete the failing ones under [location](../tests/e2e/__screenshots__), create a pull request and let the PR build fail, then head to the `Vercel E2E / vercel-e2e` status check, and under `Summary`, the screenshots generated by Playwright are available to download and update in the folder [location](../tests/e2e/__screenshots__)
 
 ![Github Action Summary](./media/github-action.png)

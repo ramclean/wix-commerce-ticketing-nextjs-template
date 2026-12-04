@@ -24,6 +24,11 @@ change production DNS, or switch the production domain without explicit approval
 - Make changes in small, reviewable commits and update the docs when behavior
   or configuration changes.
 
+## Frontend art direction
+
+For customer-facing visual work, read `skills/lughole-art-direction/SKILL.md`.
+It defines the Lughole-specific constraints for bold, human, experimental UI.
+
 ## Required checks
 
 Before opening a pull request, run the checks that are possible without Wix

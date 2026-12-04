@@ -2,49 +2,62 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
-export default function Carousel({ images: images }: { images: string[] }) {
+export default function Carousel({ images }: { images: string[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
 
   useEffect(() => {
     if (images.length <= 1) return;
 
     const timer = setInterval(() => {
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setCurrentIndex((current) => (current + 1) % images.length);
-        setIsTransitioning(false);
-      }, 3000); // Half of transition duration
-    }, 6000);
+      setCurrentIndex((current) => (current + 1) % images.length);
+    }, 7000);
 
     return () => clearInterval(timer);
   }, [images.length]);
 
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-lg">
-      <div
-        className={`w-full h-full transition-opacity duration-1000 ${
-          isTransitioning ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
-        <Image
-          src={images[currentIndex]}
-          alt={`lughole image ${currentIndex + 1}`}
-          className="w-full h-full"
-          width={900}
-          height={500}
-        />
-      </div>
-      {/* <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
-        {images.map((_: any, index: number) => (
-          <div
-            key={index}
-            className={`w-2 h-2 rounded-full ${
-              index === currentIndex ? 'bg-white' : 'bg-white/50'
-            }`}
+    <div className="relative h-full min-h-[360px] w-full overflow-hidden bg-black sm:min-h-[480px] lg:min-h-[620px]">
+      {images.map((image, index) => (
+        <div
+          key={image}
+          className={`absolute inset-0 transition-opacity duration-[1800ms] ease-in-out ${
+            index === currentIndex ? 'opacity-100' : 'opacity-0'
+          }`}
+          aria-hidden={index !== currentIndex}
+        >
+          <Image
+            src={image}
+            alt="The Lughole community space"
+            fill
+            priority={index === 0}
+            sizes="(max-width: 1023px) 100vw, 58vw"
+            className="object-cover object-center"
           />
-        ))}
-      </div> */}
+        </div>
+      ))}
+
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
+
+      <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4 text-white sm:inset-x-10 sm:bottom-10">
+        <p className="text-sm font-bold uppercase tracking-[0.2em]">
+          Sheffield, UK
+        </p>
+
+        <div className="flex gap-2" aria-label="Hero image navigation">
+          {images.map((image, index) => (
+            <button
+              key={image}
+              type="button"
+              aria-label={`Show hero image ${index + 1}`}
+              aria-current={index === currentIndex}
+              onClick={() => setCurrentIndex(index)}
+              className={`h-1.5 transition-all duration-300 ${
+                index === currentIndex ? 'w-8 bg-red-500' : 'w-3 bg-white/60'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
