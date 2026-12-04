@@ -6,7 +6,7 @@ import EventGrid from '@app/components/EventGrid/EventGrid';
 export default async function EventPage() {
   const wixClient = await getWixClient();
   let events: wixEvents.V3Event[] = [];
-  let futureEvents: wixEvents.V3Event[] = [];
+  let pastEvents: wixEvents.V3Event[] = [];
 
   try {
     events = (
@@ -24,16 +24,17 @@ export default async function EventPage() {
         .find()
     ).items;
 
-    // Filter future events manually
-    futureEvents = events.filter((event) => {
+    // Keep only events that have already happened for the archive.
+    pastEvents = events.filter((event) => {
       if (event.dateAndTimeSettings?.startDate !== undefined) {
         const eventDate = new Date(event.dateAndTimeSettings.startDate);
-        return eventDate >= new Date(); // Keep only events in the future
+        return eventDate < new Date();
       }
+      return false;
     });
   } catch (e) {}
 
-  const eventImages = events.map(
+  const eventImages = pastEvents.map(
     (event) => wixMedia.getImageUrl(event?.mainImage || '').url
   );
 

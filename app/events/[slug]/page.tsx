@@ -7,6 +7,10 @@ import { Schedule } from '@app/components/Schedule/Schedule';
 import { TicketDefinitionExtended } from '@app/types/ticket';
 import testIds from '@app/utils/test-ids';
 
+// Event data, ticket availability and reservation state are live Wix data.
+// Do not call Wix while collecting build-time static parameters.
+export const dynamic = 'force-dynamic';
+
 export default async function EventPage({ params }: any) {
   if (!params.slug) {
     return;
@@ -220,22 +224,4 @@ export default async function EventPage({ params }: any) {
       )}
     </div>
   );
-}
-
-export async function generateStaticParams(): Promise<{ slug?: string }[]> {
-  const wixClient = await getWixClient();
-  return wixClient.wixEvents
-    .queryEvents({})
-    .limit(10)
-    .ascending('dateAndTimeSettings.startDate')
-    .find()
-    .then(({ items: events }) => {
-      return events!.map((event) => ({
-        slug: event.slug,
-      }));
-    })
-    .catch((err) => {
-      console.error(err);
-      return [];
-    });
 }

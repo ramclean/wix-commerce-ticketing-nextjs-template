@@ -1,25 +1,36 @@
-# A Wix Events and Wix eCommerce Next.js Music Tour Template
+# The Lughole — headless Wix website
 
 ![Template showcase](docs/media/template-showcase.gif)
 
-This template is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app). It uses [Wix Headless](https://dev.wix.com/api/sdk/about-wix-headless/overview) to leverage the Wix Events and Wix Stores business solutions for managing event ticketing and a store.
+This repository contains the custom frontend for [The Lughole](https://www.lughole.org), an independent DIY music venue in Sheffield. It uses [Wix Headless](https://dev.wix.com/docs/go-headless) as the business backend while the public-facing frontend is developed as a Next.js application and will be deployed independently on Vercel.
+
+Wix remains the source of truth for events, tickets, products, memberships, inventory, customers, orders, payments and automations. The frontend must use Wix-hosted checkout and must not introduce a replacement database or payment provider.
+
+## Project status
+
+This is an incremental modernization of an existing Wix commerce/ticketing starter. The first milestone is an integration audit and proof of concept, not a destructive rewrite. Read the project documentation before making architectural changes:
+
+- [`docs/AUDIT.md`](docs/AUDIT.md)
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- [`docs/WIX_INTEGRATION.md`](docs/WIX_INTEGRATION.md)
+- [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
+- [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- [`AGENTS.md`](AGENTS.md)
 
 ## Local Development
 
 Prerequisites:
 
-1. [Create a Wix Headless project](https://dev.wix.com/docs/go-headless/getting-started/setup/general-setup/create-a-project)
-2. [Add the Stores and Events apps to your project](https://dev.wix.com/docs/go-headless/getting-started/setup/general-setup/add-apps-to-a-project)
-3. Authorize the template with [quick start deployment](https://manage.wix.com/headless-funnel-nextjs/select-platform?templateName=commerce-ticketing) or by [creating an OAuth app](https://dev.wix.com/docs/go-headless/getting-started/setup/authorization/create-an-o-auth-app-for-visitors-and-members)
-4. [Set up your project's eCommerce settings](https://www.wix.com/my-account/site-selector/?buttonText=Select%20Site&title=Select%20a%20Site&autoSelectOnSingleSite=true&actionUrl=https:%2F%2Fwww.wix.com%2Fdashboard%2F%7B%7BmetaSiteId%7D%7D%2Fstore/settings)
+1. Confirm the Wix Headless client belongs to the Lughole project and that Wix Events and Stores/eCommerce are enabled.
+2. Add localhost and preview domains to the Wix allowed redirect domains before testing hosted checkout.
 
 Set up environment variables to consume Wix Headless APIs:
 
-1. In the template's root folder, create a file for the local environment variables:
+1. In the repository root, create a file for local environment variables:
    ```sh
-   cp .env.template .env.local.
+   cp .env.example .env.local
    ```
-2. In the new **.env.local** file, paste the OAuth app client ID after `NEXT_PUBLIC_WIX_CLIENT_ID=`.
+2. In `.env.local`, set `NEXT_PUBLIC_WIX_CLIENT_ID`. Do not commit `.env.local` or any secret.
 
 Run the development server:
 
@@ -36,18 +47,18 @@ Run the development server:
    npm run dev
    ```
 
-2. Open http://localhost:3000 in your browser to see the template home page.
+2. Open http://localhost:3000 in your browser. The app can render only its fallback state until a Wix client ID is supplied.
 
-Edit the template:
+Edit the application:
 
 - Start editing the homepage by modifying **app/page.tsx**. The page auto-updates as you edit the file.
 - Edit any other page using the pattern **app/page.tsx**. For more information, see [Defining Routes](https://beta.nextjs.org/docs/routing/defining-routes) in the Next.js documentation.
 
 # Deployment
 
-You can deploy this repository using any platform which supports Next.js Version 13 and [App Router](https://nextjs.org/docs/app).
+The target host is Vercel. Use a temporary Vercel domain during development. Do not change the production domain or DNS until the migration checklist has been completed and explicitly approved.
 
-The repository requires a single environment variable: `NEXT_PUBLIC_WIX_CLIENT_ID`, which should contain a client ID authorizing access to a Wix project's data.
+The minimum environment variable is `NEXT_PUBLIC_WIX_CLIENT_ID`. See [`.env.example`](.env.example) for the documented contract. Server-only credentials are optional and must never be exposed to the browser.
 
 # Learn More
 
@@ -69,6 +80,6 @@ Additionally, this template uses the following libraries and features:
 - [Flowbite](https://flowbite.com/)
 - [Wix client SDK](https://dev.wix.com/api/sdk/introduction)
 
-# Next.js and Wix Integration Guide
+# Wix integration
 
-See the comprehensive [integration guide](./docs/integration-guide.md) for step-by-step instructions on how to configure Wix as your headless Booking solution using Next.js on Vercel.
+The original starter reference remains in [`docs/integration-guide.md`](./docs/integration-guide.md). The Lughole-specific integration contract is in [`docs/WIX_INTEGRATION.md`](./docs/WIX_INTEGRATION.md).
