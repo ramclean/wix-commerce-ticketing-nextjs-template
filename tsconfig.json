@@ -4,6 +4,7 @@
     "paths": {
       "@statics/*": ["public/*"],
       "@app/*": ["app/*"],
+      "@lib/*": ["src/lib/*"],
       "@tests/*": ["tests/*"],
       "@api/*": ["src/pages/api/*"]
     },

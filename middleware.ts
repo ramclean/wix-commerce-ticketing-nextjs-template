@@ -12,6 +12,11 @@ export async function middleware(request: NextRequest) {
       headers: requestHeaders,
     },
   });
+  // Keep the credential-free fallback usable locally. Requests that need Wix
+  // data will show the configured application fallback instead.
+  if (!process.env.NEXT_PUBLIC_WIX_CLIENT_ID) {
+    return res;
+  }
   if (cookies.get(WIX_REFRESH_TOKEN)) {
     return res;
   }
@@ -21,6 +26,9 @@ export async function middleware(request: NextRequest) {
   const tokens = await wixClient.auth.generateVisitorTokens();
   res.cookies.set(WIX_REFRESH_TOKEN, JSON.stringify(tokens.refreshToken), {
     maxAge: 60 * 60 * 24 * 30,
+    path: '/',
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
   });
   return res;
 }
