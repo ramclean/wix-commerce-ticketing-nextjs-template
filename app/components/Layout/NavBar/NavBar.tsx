@@ -55,7 +55,7 @@ export function NavBar() {
     <>
       <button
         type="button"
-        className="relative z-50 mt-2 flex h-16 w-16 items-center justify-center rounded-full p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        className="relative z-50 mt-2 inline-flex h-12 min-w-[86px] items-center justify-center rounded-none border-2 border-white bg-black px-4 font-black text-white tracking-[0.12em] transition-colors duration-300 hover:border-red-500 hover:bg-red-500 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:h-14 sm:min-w-[104px] sm:text-lg"
         onClick={toggleOpen}
         aria-expanded={isMenuShown}
         aria-controls="site-menu"
@@ -63,27 +63,7 @@ export function NavBar() {
           isMenuShown ? 'Close navigation menu' : 'Open navigation menu'
         }
       >
-        <div className="relative h-12 w-12" aria-hidden="true">
-          <span
-            className={`absolute left-0 top-2 block h-1.5 w-12 origin-center bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isMenuShown
-                ? 'top-1/2 -translate-y-1/2 rotate-45'
-                : 'translate-y-0 rotate-0'
-            }`}
-          />
-          <span
-            className={`absolute inset-x-0 top-1/2 block h-1.5 -translate-y-1/2 bg-white transition-all duration-300 ease-in-out ${
-              isMenuShown ? 'scale-x-0 opacity-0' : 'scale-x-100 opacity-100'
-            }`}
-          />
-          <span
-            className={`absolute bottom-2 left-0 block h-1.5 w-12 origin-center bg-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isMenuShown
-                ? 'bottom-auto top-1/2 -translate-y-1/2 -rotate-45'
-                : 'translate-y-0 rotate-0'
-            }`}
-          />
-        </div>
+        <span aria-hidden="true">{isMenuShown ? 'close' : 'menu'}</span>
       </button>
       <nav
         id="site-menu"
@@ -170,7 +150,7 @@ export function NavBar() {
               isMenuShown ? 'opacity-100 delay-700' : 'opacity-0'
             }`}
           >
-            Sheffield, UK / Since 2013
+            DIY OR DIE / SINCE 2013
           </p>
         </div>
       </nav>
