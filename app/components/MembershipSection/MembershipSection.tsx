@@ -23,8 +23,8 @@ export function MembershipSection() {
       />
 
       <div className="relative mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:px-12 sm:py-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:px-20 lg:py-28">
-        <div className="relative min-w-0 min-h-[440px] w-full overflow-hidden sm:min-h-[560px]">
-          <div className="absolute left-0 top-0 h-[72%] w-[88%] -rotate-2 overflow-hidden border-2 border-site/70 bg-black transition-transform duration-500 ease-out hover:rotate-0 sm:h-[76%] sm:w-[78%]">
+        <div className="relative min-h-[560px] min-w-0 w-full overflow-hidden sm:min-h-[680px]">
+          <div className="absolute left-0 top-0 h-[74%] w-[88%] -rotate-2 overflow-hidden border-2 border-site/70 bg-black transition-transform duration-500 ease-out hover:rotate-0 sm:h-[78%] sm:w-[78%]">
             <Image
               src="/images/alPhotos/members.jpg"
               alt="Members gathered inside The Lughole"
@@ -35,7 +35,7 @@ export function MembershipSection() {
             />
           </div>
 
-          <div className="absolute bottom-0 right-0 h-36 w-[90%] sm:h-48 sm:w-[78%]">
+          <div className="absolute bottom-0 right-0 h-44 w-[90%] sm:h-56 sm:w-[78%]">
             <div
               aria-hidden="true"
               className="absolute inset-3 rotate-3 bg-red-500 sm:inset-4"
@@ -52,13 +52,6 @@ export function MembershipSection() {
                 className={`absolute h-auto w-[43%] border-2 border-black shadow-[5px_5px_0_rgba(0,0,0,0.8)] transition-transform duration-500 ease-out hover:z-20 hover:rotate-0 hover:scale-110 ${className}`}
               />
             ))}
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="absolute bottom-3 left-2 z-30 -rotate-90 origin-bottom-left text-xs font-bold uppercase tracking-[0.3em] text-site/75 sm:bottom-5"
-          >
-            MEMBERS ONLY
           </div>
         </div>
 
