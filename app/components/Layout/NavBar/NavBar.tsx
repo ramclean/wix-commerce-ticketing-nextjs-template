@@ -55,7 +55,7 @@ export function NavBar() {
     <>
       <button
         type="button"
-        className="relative z-50 mt-2 inline-flex h-12 min-w-[86px] items-center justify-center rounded-none border-2 border-white bg-black px-4 font-black text-white tracking-[0.12em] transition-colors duration-300 hover:border-red-500 hover:bg-red-500 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:h-14 sm:min-w-[104px] sm:text-lg"
+        className="relative z-50 mt-2 inline-flex h-11 min-w-[78px] items-center justify-center rounded-none border-2 border-white bg-black px-3 font-black text-white tracking-[0.12em] transition-colors duration-300 hover:border-red-500 hover:bg-red-500 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:h-12 sm:min-w-[92px] sm:text-lg"
         onClick={toggleOpen}
         aria-expanded={isMenuShown}
         aria-controls="site-menu"
