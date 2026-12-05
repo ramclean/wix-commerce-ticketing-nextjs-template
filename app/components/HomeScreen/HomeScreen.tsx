@@ -4,6 +4,7 @@ import { Events } from '@app/components/Events/Events';
 import testIds from '@app/utils/test-ids';
 import Carousel from '@app/components/Carousel/Carousel';
 import ContentWithImage from '../SideBySide/sideBySide';
+import { MembershipSection } from '@app/components/MembershipSection/MembershipSection';
 import { Accordion, Flowbite } from 'flowbite-react';
 import { HiArrowDown } from 'react-icons/hi';
 import Link from 'next/link';
@@ -68,29 +69,7 @@ export function HomeScreen({ events }: { events: wixEvents.V3Event[] }) {
         </div>
       )}
       <>
-        <ContentWithImage
-          title="Membership"
-          description="  The Lughole is a private members club, this means that in order
-                to attend events and purchase alcohol at the bar you need to
-                either be a member or a guest of a member. Being a member allows
-                you to sign in three guests on the night. The membership is
-                annual and will start at sign up point. All memberships take 48
-                hours to come into force."
-          buttonText="Become a Member"
-          onButtonClick={'/product-page/membership'}
-          mainImage={'/images/alPhotos/members.jpg'}
-          mobileImage={'/images/alPhotos/members.jpg'}
-          smallImages={[
-            '/images/alPhotos/membershipCard.jpg',
-            '/images/alPhotos/membershipCard.jpg',
-            '/images/alPhotos/membershipCard.jpg',
-            '/images/alPhotos/membershipCard.jpg',
-          ]}
-          reverse={false}
-          backgroundColor="bg-site"
-          altText="Membership details"
-          btnClass="main"
-        />
+        <MembershipSection />
 
         <ContentWithImage
           title="Volunteering"
