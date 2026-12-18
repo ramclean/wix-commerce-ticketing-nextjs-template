@@ -1,8 +1,8 @@
 export const formatCurrency = (
   price: number | string = 0,
-  currency: string = 'USD'
+  currency: string = 'GBP'
 ) =>
-  Intl.NumberFormat('en-US', {
+  Intl.NumberFormat('en-GB', {
     style: 'currency',
     currency,
   }).format(Number(price));
@@ -15,11 +15,17 @@ export function formatPrice(
   } | null
 ): string {
   const { amount, baseAmount, currencyCode } = data ?? {};
-  if (typeof amount !== 'number' || !currencyCode) return '';
+  if (typeof amount !== 'number') return '';
+  const currency = currencyCode || 'GBP';
 
   return baseAmount
-    ? formatVariantPrice({ amount, baseAmount, currencyCode, locale: 'en' })
-    : formatCurrency(amount, currencyCode);
+    ? formatVariantPrice({
+        amount,
+        baseAmount,
+        currencyCode: currency,
+        locale: 'en-GB',
+      })
+    : formatCurrency(amount, currency);
 }
 
 function formatVariantPrice({

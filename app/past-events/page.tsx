@@ -5,34 +5,42 @@ import EventGrid from '@app/components/EventGrid/EventGrid';
 
 export default async function EventPage() {
   const wixClient = await getWixClient();
-  let events: wixEvents.V3Event[] = [];
-  let pastEvents: wixEvents.V3Event[] = [];
+  const pastEvents: wixEvents.V3Event[] = [];
+  const seenDates = new Set<string>();
+  const venueDate = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const now = new Date();
 
   try {
-    events = (
-      await wixClient.wixEvents
-        .queryEvents({
-          fields: [
-            wixEvents.RequestedFields.DETAILS,
-            wixEvents.RequestedFields.TEXTS,
-            wixEvents.RequestedFields.REGISTRATION,
-            wixEvents.RequestedFields.AGENDA,
-          ],
-        })
-        .limit(100)
-        .ascending('dateAndTimeSettings.startDate')
-        .find()
-    ).items;
-
-    // Keep only events that have already happened for the archive.
-    pastEvents = events.filter((event) => {
-      if (event.dateAndTimeSettings?.startDate !== undefined) {
-        const eventDate = new Date(event.dateAndTimeSettings.startDate);
-        return eventDate < new Date();
+    let page = await wixClient.wixEvents
+      .queryEvents({
+        fields: [wixEvents.RequestedFields.DETAILS],
+      })
+      .lt('dateAndTimeSettings.startDate', now)
+      .limit(100)
+      .ascending('dateAndTimeSettings.startDate', '_id')
+      .find();
+    while (true) {
+      for (const event of page.items) {
+        const start = event.dateAndTimeSettings?.startDate;
+        if (!start || !event.mainImage) continue;
+        const date = new Date(start);
+        if (Number.isNaN(date.getTime()) || date >= now) continue;
+        const day = venueDate.format(date);
+        if (seenDates.has(day)) continue;
+        seenDates.add(day);
+        pastEvents.push(event);
       }
-      return false;
-    });
-  } catch (e) {}
+      if (!page.hasNext()) break;
+      page = await page.next();
+    }
+  } catch (error) {
+    console.error('Failed to fetch past events', error);
+  }
 
   const eventImages = pastEvents
     .filter((event) => event.mainImage)

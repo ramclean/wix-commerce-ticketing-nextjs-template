@@ -141,7 +141,7 @@ export function Price({
               id={`price-${ticket._id}`}
               className="bg-transparent mt-1"
               sizing="sm"
-              addon="$"
+              addon="£"
               min={ticket.pricing?.minPrice?.value ?? 0}
               onChange={onPriceChange}
             />
