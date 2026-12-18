@@ -8,13 +8,14 @@ export const useUpdateCart = () => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
+    mutationKey: ['cart', 'update'],
     mutationFn: (item: currentCart.LineItemQuantityUpdate) =>
       updateLineItemQuantity(wixClient, item),
     onSuccess: (data) => {
       queryClient.setQueryData(['cart'], data.cart);
     },
   });
-  return mutation.mutate;
+  return mutation.mutateAsync;
 };
 
 async function updateLineItemQuantity(

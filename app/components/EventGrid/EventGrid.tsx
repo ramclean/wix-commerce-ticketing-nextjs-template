@@ -1,66 +1,66 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 
 const EventGrid = ({ eventImages }: { eventImages: string[] }) => {
   const [fullScreenImage, setFullScreenImage] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const handleCloseFullScreen = () => {
-    setFullScreenImage(null); // Close full-screen view
-  };
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (fullScreenImage && dialog && !dialog.open) dialog.showModal();
+  }, [fullScreenImage]);
 
   return (
-    <div className="mx-auto px-4 sm:px-14">
-      <div className="bg-black text-white py-12">
-        <h1 className="text-5xl uppercase animate-fade-in text-center">
-          PAST EVENTS
-        </h1>
-
-        <p className="text-center mt-4 text-light">
+    <div className="mx-auto max-w-7xl px-4 sm:px-14">
+      <div className="bg-black py-12 text-white">
+        <h1 className="text-center text-5xl uppercase">Past events</h1>
+        <p className="mt-4 text-center text-light">
           Click on a flyer to see it in all its glory!
         </p>
       </div>
-
-      <div className="block lg:flex lg:flex-wrap">
-        {eventImages.map((image: string, index: number) => (
-          <div
-            key={index}
-            onClick={() => setFullScreenImage(image)} // Trigger full-screen view on click
-            className="relative w-full lg:w-1/6 p-2 cursor-pointer group"
+      <div className="grid grid-cols-3 gap-2 py-4 sm:gap-4">
+        {eventImages.map((image, index) => (
+          <button
+            key={`${image}-${index}`}
+            type="button"
+            onClick={() => setFullScreenImage(image)}
+            aria-label={`View event flyer ${index + 1}`}
+            className="relative aspect-[3/4] overflow-hidden bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500"
           >
-            {/* Image */}
             <Image
               src={image}
-              alt={'Lughole gig poster'}
-              className="w-[600px] h-[300px] object-cover transition duration-300 ease-in-out group-hover:blur-sm"
-              width={600}
-              height={300}
+              alt=""
+              fill
+              sizes="(max-width: 640px) 33vw, 320px"
+              className="object-contain"
             />
-
-            {/* Hover Overlay with 'View' text */}
-            <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 ease-in-out">
-              <span className="text-white text-xl font-bold">View</span>
-            </div>
-          </div>
+          </button>
         ))}
       </div>
-
-      {/* Full-Screen Image Modal */}
-      {fullScreenImage && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
-          <button
-            onClick={handleCloseFullScreen}
-            className="absolute top-4 right-4 text-white text-4xl font-bold z-50"
-          >
-            &#10005; {/* This is the "X" character */}
-          </button>
+      <dialog
+        ref={dialogRef}
+        onClose={() => setFullScreenImage(null)}
+        className="m-auto max-h-[95vh] max-w-[95vw] overflow-visible bg-transparent p-0 backdrop:bg-black/90"
+      >
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Close flyer"
+          className="absolute right-2 top-2 z-10 bg-black px-3 py-1 text-2xl text-white"
+        >
+          ×
+        </button>
+        {fullScreenImage && (
+          // Original flyer dimensions are preserved in the enlarged view.
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={fullScreenImage}
-            alt="Full screen view"
-            className="max-w-full max-h-full"
+            alt="Lughole gig poster"
+            className="max-h-[90vh] max-w-[90vw] object-contain"
           />
-        </div>
-      )}
+        )}
+      </dialog>
     </div>
   );
 };

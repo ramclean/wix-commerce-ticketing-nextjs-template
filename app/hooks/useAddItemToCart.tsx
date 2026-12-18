@@ -8,13 +8,14 @@ export const useAddItemToCart = () => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
+    mutationKey: ['cart', 'add'],
     mutationFn: (item: currentCart.LineItem) =>
       addItemFromCart(wixClient, item),
     onSuccess: (data) => {
       queryClient.setQueryData(['cart'], data.cart);
     },
   });
-  return mutation.mutate;
+  return mutation.mutateAsync;
 };
 
 async function addItemFromCart(
@@ -25,7 +26,7 @@ async function addItemFromCart(
     lineItems: [item],
   });
   if (!data?.cart?.overrideCheckoutUrl) {
-    void wixClient.currentCart.updateCurrentCart({
+    await wixClient.currentCart.updateCurrentCart({
       cartInfo: {
         overrideCheckoutUrl: `${window.location.origin}/api/redirect-to-checkout?checkoutId={checkoutId}`,
       },

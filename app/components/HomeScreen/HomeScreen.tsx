@@ -13,7 +13,7 @@ export function HomeScreen({ events }: { events: wixEvents.V3Event[] }) {
       <section className="relative overflow-hidden bg-zinc-900">
         <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div
-            className="flex min-h-[520px] flex-col justify-between bg-site px-6 py-10 sm:min-h-[580px] sm:px-12 sm:py-14 lg:min-h-[620px] lg:px-16"
+            className="flex flex-col gap-6 bg-site px-6 py-7 sm:min-h-[580px] sm:justify-between sm:px-12 sm:py-14 lg:min-h-[620px] lg:px-16"
             data-testid={testIds.HOME_PAGE.HEADER}
           >
             <div>
@@ -21,12 +21,12 @@ export function HomeScreen({ events }: { events: wixEvents.V3Event[] }) {
                 DIY OR DIE
                 <span className="mt-4 block text-red-500">SINCE 2013</span>
               </h1>
-              <p className="mt-8 max-w-sm text-lg font-bold leading-tight text-zinc-800 sm:mt-10 sm:text-2xl">
+              <p className="mt-5 max-w-sm text-lg font-bold leading-tight text-zinc-800 sm:mt-10 sm:text-2xl">
                 By the punks, for the punks.
               </p>
             </div>
 
-            <div className="mt-12 flex flex-wrap gap-3 sm:mt-16">
+            <div className="flex flex-wrap gap-3 sm:mt-16">
               <Link href="/#events" className="btn-main">
                 What&apos;s On?
               </Link>

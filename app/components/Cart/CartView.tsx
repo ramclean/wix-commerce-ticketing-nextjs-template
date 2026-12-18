@@ -1,18 +1,59 @@
 'use client';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { formatPrice } from '@app/utils/price-formatter';
 import { CartItem } from '@app/components/CartItem/CartItem';
 import { useCart } from '@app/hooks/useCart';
 import { useUI } from '@app/components/Provider/context';
 import { useWixClient } from '@app/hooks/useWixClient';
-import { Spinner } from 'flowbite-react';
 import { currentCart } from '@wix/ecom';
+import { useIsMutating } from '@tanstack/react-query';
+
+const LoadingIndicator = ({ label }: { label: string }) => (
+  <div
+    role="status"
+    className="flex flex-col items-center justify-center gap-4 p-8 text-center"
+  >
+    <span
+      aria-hidden="true"
+      className="h-10 w-10 animate-spin rounded-full border-4 border-red-500/25 border-t-red-500 motion-reduce:animate-none"
+    />
+    <span className="text-lg font-bold">{label}</span>
+  </div>
+);
+
+const CheckoutLoadingModal = () => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => {
+      if (dialog?.open) dialog.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="Opening checkout"
+      onCancel={(event) => event.preventDefault()}
+      className="m-auto max-w-[90vw] bg-site text-zinc-950 backdrop:bg-black/75"
+    >
+      <LoadingIndicator label="Opening secure checkout…" />
+    </dialog>
+  );
+};
 
 export const CartView = ({ layout = 'mini' }: { layout?: 'full' | 'mini' }) => {
   const wixClient = useWixClient();
   const { closeSidebar, openModalNotPremium } = useUI();
-  const { data, isLoading } = useCart();
+  const { data, isLoading, isError, refetch } = useCart();
+  const updating = useIsMutating({ mutationKey: ['cart'] }) > 0;
   const [redirecting, setRedirecting] = useState<boolean>(false);
+  const [checkoutError, setCheckoutError] = useState(false);
+  useEffect(() => {
+    const resetOnReturn = () => setRedirecting(false);
+    window.addEventListener('pageshow', resetOnReturn);
+    return () => window.removeEventListener('pageshow', resetOnReturn);
+  }, []);
   const subTotal = formatPrice(
     data && {
       amount:
@@ -27,7 +68,7 @@ export const CartView = ({ layout = 'mini' }: { layout?: 'full' | 'mini' }) => {
   );
 
   const goToCheckout = useCallback(async () => {
-    closeSidebar();
+    setCheckoutError(false);
     setRedirecting(true);
     try {
       const checkout =
@@ -43,33 +84,39 @@ export const CartView = ({ layout = 'mini' }: { layout?: 'full' | 'mini' }) => {
             cartPageUrl: `${window.location.origin}/cart`,
           },
         });
-      if (redirectSession?.fullUrl) {
-        window.location.href = redirectSession.fullUrl;
-      }
+      if (!redirectSession?.fullUrl)
+        throw new Error('Checkout URL unavailable');
+      window.location.assign(redirectSession.fullUrl);
     } catch (e: any) {
       if (
-        e.details.applicationError.code ===
+        e?.details?.applicationError?.code ===
         'SITE_MUST_ACCEPT_PAYMENTS_TO_CREATE_CHECKOUT'
       ) {
         openModalNotPremium();
+      } else {
+        setCheckoutError(true);
       }
       setRedirecting(false);
     }
-  }, [
-    closeSidebar,
-    openModalNotPremium,
-    wixClient.currentCart,
-    wixClient.redirects,
-  ]);
+  }, [openModalNotPremium, wixClient.currentCart, wixClient.redirects]);
 
   const isMini = layout === 'mini';
+  if (isLoading || updating) {
+    return <LoadingIndicator label="Updating cart…" />;
+  }
+  if (isError) {
+    return (
+      <div role="alert" className="p-6 text-center">
+        <p>We couldn’t load your cart.</p>
+        <button className="btn-main mt-4" onClick={() => void refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  }
   return (
     <>
-      {isLoading ? (
-        <div className="flex-1 flex items-center justify-center">
-          <Spinner aria-label="Loading Cart" />
-        </div>
-      ) : null}
+      {redirecting && <CheckoutLoadingModal />}
       {!isLoading && data?.lineItems?.length! > 0 ? (
         <div className={`${!isMini ? 'max-w-6xl mx-auto' : ''}`}>
           <div className="flex-1">
@@ -124,6 +171,11 @@ export const CartView = ({ layout = 'mini' }: { layout?: 'full' | 'mini' }) => {
               </li>
             </ul>
             <div>
+              {checkoutError && (
+                <p role="alert" className="mb-3 text-red-700">
+                  Checkout couldn’t be opened. Please try again.
+                </p>
+              )}
               <button
                 className="btn-main w-full text-lg"
                 onClick={goToCheckout}

@@ -7,12 +7,13 @@ export const useRemoveItemFromCart = () => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
+    mutationKey: ['cart', 'remove'],
     mutationFn: (itemId: string) => removeItemFromCart(wixClient, itemId),
     onSuccess: (data) => {
       queryClient.setQueryData(['cart'], data.cart);
     },
   });
-  return mutation.mutate;
+  return mutation.mutateAsync;
 };
 
 async function removeItemFromCart(wixClient: WixClient, itemId: string) {

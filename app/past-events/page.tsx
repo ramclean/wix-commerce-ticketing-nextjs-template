@@ -34,9 +34,9 @@ export default async function EventPage() {
     });
   } catch (e) {}
 
-  const eventImages = pastEvents.map(
-    (event) => wixMedia.getImageUrl(event?.mainImage || '').url
-  );
+  const eventImages = pastEvents
+    .filter((event) => event.mainImage)
+    .map((event) => wixMedia.getImageUrl(event.mainImage!).url);
 
   return <EventGrid eventImages={eventImages} />;
 }
