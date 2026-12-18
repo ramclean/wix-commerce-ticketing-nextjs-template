@@ -17,6 +17,7 @@ import { STORES_APP_ID } from '@app/constants';
 interface ProductSidebarProps {
   product: products.Product;
   className?: string;
+  membership?: boolean;
 }
 
 const createProductOptions = (
@@ -31,7 +32,10 @@ const createProductOptions = (
       }
     : undefined;
 
-export const ProductSidebar: FC<ProductSidebarProps> = ({ product }) => {
+export const ProductSidebar: FC<ProductSidebarProps> = ({
+  product,
+  membership = false,
+}) => {
   const addItem = useAddItemToCart();
   const { openSidebar, openModalBackInStock } = useUI();
   const [loading, setLoading] = useState(false);
@@ -83,7 +87,7 @@ export const ProductSidebar: FC<ProductSidebarProps> = ({ product }) => {
     setLoading(true);
     try {
       await addItem({
-        quantity,
+        quantity: membership ? 1 : quantity,
         catalogReference: {
           catalogItemId: product._id!,
           appId: STORES_APP_ID,
@@ -106,49 +110,71 @@ export const ProductSidebar: FC<ProductSidebarProps> = ({ product }) => {
       selectedOptions,
       selectedVariant
     );
-    return `/api/quick-buy/${product._id}?quantity=${quantity}&productOptions=${
+    return `/api/quick-buy/${product._id}?quantity=${
+      membership ? 1 : quantity
+    }&productOptions=${
       productOptions
         ? decodeURIComponent(JSON.stringify(productOptions.options))
         : ''
     }`;
-  }, [selectedOptions, selectedVariant, product._id, quantity]);
+  }, [selectedOptions, selectedVariant, product._id, quantity, membership]);
 
   return (
     <>
-      <ProductTag
-        name={product.name!}
-        price={price}
-        sku={product.sku ?? undefined}
-      />
+      {membership ? (
+        <header className="mb-8">
+          <h1
+            data-testid={testIds.PRODUCT_DETAILS.HEADER}
+            className="overflow-visible break-words text-[clamp(2.35rem,5.6vw,7rem)] font-black uppercase leading-[0.88] tracking-[-0.06em]"
+          >
+            {product.name}
+          </h1>
+          <p className="mt-5 text-2xl font-bold text-red-600 sm:text-3xl">
+            {price}
+          </p>
+        </header>
+      ) : (
+        <ProductTag
+          name={product.name!}
+          price={price}
+          sku={product.sku ?? undefined}
+        />
+      )}
       <div className="mt-2">
         <ProductOptions
-          options={product.productOptions!}
+          options={product.productOptions ?? []}
           selectedOptions={selectedOptions}
           setSelectedOptions={setSelectedOptions}
         />
       </div>
-      <div className="mb-6">
-        <span className="text-xs tracking-wide">Quantity</span>
-        <div className="mt-2">
-          <Quantity
-            value={quantity}
-            max={
-              (selectedVariant?.stock?.trackQuantity
-                ? selectedVariant?.stock?.quantity
-                : product.stock?.quantity!) ?? 9999
-            }
-            handleChange={(e) => setQuantity(Number(e.target.value))}
-            increase={() => setQuantity(1 + quantity)}
-            decrease={() => setQuantity(quantity - 1)}
-          />
+      {!membership && (
+        <div className="mb-6">
+          <span className="text-xs tracking-wide">Quantity</span>
+          <div className="mt-2">
+            <Quantity
+              value={quantity}
+              max={
+                (selectedVariant?.stock?.trackQuantity
+                  ? selectedVariant?.stock?.quantity
+                  : product.stock?.quantity!) ?? 9999
+              }
+              handleChange={(e) => setQuantity(Number(e.target.value))}
+              increase={() => setQuantity(1 + quantity)}
+              decrease={() => setQuantity(quantity - 1)}
+            />
+          </div>
         </div>
-      </div>
+      )}
       {isAvailableForPurchase ? (
         <div>
           <button
             data-testid={testIds.PRODUCT_DETAILS.ADD_TO_CART_CTA}
             aria-label="Add to Cart"
-            className="btn-main w-full my-1 rounded-2xl"
+            className={
+              membership
+                ? 'btn-shop my-1 w-full rounded-none py-3'
+                : 'btn-main w-full my-1 rounded-2xl'
+            }
             type="button"
             onClick={addToCart}
             disabled={loading}
@@ -158,7 +184,11 @@ export const ProductSidebar: FC<ProductSidebarProps> = ({ product }) => {
           <div className="w-full pt-2">
             <a
               data-testid={testIds.PRODUCT_DETAILS.BUY_NOW_CTA}
-              className="btn-main w-full my-1 rounded-2xl block text-center"
+              className={
+                membership
+                  ? 'btn-main my-1 block w-full rounded-none py-3 text-center'
+                  : 'btn-main w-full my-1 rounded-2xl block text-center'
+              }
               href={buyNowLink}
             >
               Buy Now
@@ -184,43 +214,53 @@ export const ProductSidebar: FC<ProductSidebarProps> = ({ product }) => {
           </button>
         </div>
       ) : null}
-      <div
-        className="pb-4 break-words w-full max-w-xl mt-6"
-        dangerouslySetInnerHTML={{ __html: product.description ?? '' }}
-      />
-      <div className="mt-6">
-        <Flowbite
-          theme={{
-            theme: {
-              accordion: {
-                content: { base: 'bg-transparent p-5' },
-                title: {
-                  heading: 'text-black',
-                  arrow: {
-                    base: 'text-black',
+      {!membership && (
+        <>
+          <div
+            className={
+              membership
+                ? 'product-rich-text mt-8 w-full border-t border-zinc-950/30 pb-4 pt-6 text-lg leading-relaxed'
+                : 'pb-4 break-words w-full max-w-xl mt-6'
+            }
+            dangerouslySetInnerHTML={{ __html: product.description ?? '' }}
+          />
+          <div className="mt-6">
+            <Flowbite
+              theme={{
+                theme: {
+                  accordion: {
+                    content: { base: 'bg-transparent p-5' },
+                    title: {
+                      heading: 'text-black',
+                      arrow: {
+                        base: 'text-black',
+                      },
+                    },
                   },
                 },
-              },
-            },
-          }}
-        >
-          <Accordion flush={true} arrowIcon={HiArrowDown} collapseAll>
-            {product.additionalInfoSections!.map((info) => (
-              <Accordion.Panel key={info.title}>
-                <Accordion.Title>
-                  <span className="text-sm">{info.title}</span>
-                </Accordion.Title>
-                <Accordion.Content>
-                  <div
-                    className="text-sm"
-                    dangerouslySetInnerHTML={{ __html: info.description ?? '' }}
-                  />
-                </Accordion.Content>
-              </Accordion.Panel>
-            ))}
-          </Accordion>
-        </Flowbite>
-      </div>
+              }}
+            >
+              <Accordion flush={true} arrowIcon={HiArrowDown} collapseAll>
+                {(product.additionalInfoSections ?? []).map((info) => (
+                  <Accordion.Panel key={info.title}>
+                    <Accordion.Title>
+                      <span className="text-sm">{info.title}</span>
+                    </Accordion.Title>
+                    <Accordion.Content>
+                      <div
+                        className="text-sm"
+                        dangerouslySetInnerHTML={{
+                          __html: info.description ?? '',
+                        }}
+                      />
+                    </Accordion.Content>
+                  </Accordion.Panel>
+                ))}
+              </Accordion>
+            </Flowbite>
+          </div>
+        </>
+      )}
     </>
   );
 };

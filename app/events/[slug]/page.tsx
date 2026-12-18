@@ -1,11 +1,15 @@
 import { media as wixMedia } from '@wix/sdk';
-import { formatDate } from '@app/utils/date-formatter';
+import Link from 'next/link';
 import { TicketsTable } from '@app/components/Table/Table.client';
 import { getWixClient } from '@app/hooks/useWixClientServer';
 import { wixEventsV2 as wixEvents } from '@wix/events';
 import { Schedule } from '@app/components/Schedule/Schedule';
 import { TicketDefinitionExtended } from '@app/types/ticket';
 import testIds from '@app/utils/test-ids';
+import {
+  EventDescription,
+  hasEventDescription,
+} from '@app/components/EventDescription/EventDescription';
 
 // Event data, ticket availability and reservation state are live Wix data.
 // Do not call Wix while collecting build-time static parameters.
@@ -54,174 +58,230 @@ export default async function EventPage({ params }: any) {
       limit: 100,
     }));
 
-  const imageUrl = wixMedia.getScaledToFillImageUrl(
-    event?.mainImage || '',
-    700,
-    900,
-    {}
-  );
+  if (!event) {
+    return (
+      <div className="mx-auto max-w-5xl px-6 py-20">
+        <h1 className="text-4xl font-black uppercase">Event not found</h1>
+        <a href="/events" className="mt-6 inline-block underline">
+          See events
+        </a>
+      </div>
+    );
+  }
+
+  const imageUrl = event.mainImage
+    ? wixMedia.getImageUrl(event.mainImage).url
+    : null;
+  const status = event.registration?.status;
+  const openTickets =
+    status === wixEvents.RegistrationStatusStatus.OPEN_TICKETS;
+  const showTicketsTable =
+    openTickets ||
+    status === wixEvents.RegistrationStatusStatus.CLOSED_MANUALLY;
+  const externalUrl =
+    status === wixEvents.RegistrationStatusStatus.OPEN_EXTERNAL
+      ? event.registration?.external?.url
+      : null;
+  const closed = [
+    wixEvents.RegistrationStatusStatus.CLOSED_MANUALLY,
+    wixEvents.RegistrationStatusStatus.CLOSED_AUTOMATICALLY,
+  ].includes(status!);
+  let otherEvents: wixEvents.V3Event[] = [];
+  try {
+    const upcoming = await wixClient.wixEvents
+      .queryEvents({ fields: [wixEvents.RequestedFields.DETAILS] })
+      .eq('status', wixEvents.Status.UPCOMING)
+      .ge('dateAndTimeSettings.startDate', new Date())
+      .limit(100)
+      .ascending('dateAndTimeSettings.startDate')
+      .find();
+    otherEvents = upcoming.items
+      .filter((item) => item._id !== event._id && item.slug)
+      .slice(0, 4);
+  } catch (error) {
+    console.error('Failed to fetch other upcoming events', error);
+  }
 
   return (
-    <div className="mx-auto px-4 sm:px-14">
-      {event ? (
+    <article
+      data-testid={testIds.TICKET_DETAILS_PAGE.CONTAINER}
+      className="bg-site text-zinc-950"
+    >
+      <header className="relative isolate overflow-hidden bg-zinc-950 text-site">
         <div
-          className="full-w overflow-hidden max-w-6xl mx-auto"
-          data-testid={testIds.TICKET_DETAILS_PAGE.CONTAINER}
-        >
-          <div className="flex flex-col sm:flex-row gap-4 bg-zinc-900 text-white max-w-6xl sm:max-w-5xl items-lef sm:items-center mx-auto">
-            <div className="basis-1/2 p-5">
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-32 -top-20 h-[28rem] w-[28rem] rounded-full bg-red-500/25 blur-3xl"
+        />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-6 py-10 sm:px-12 sm:py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,0.85fr)] lg:gap-8 lg:px-12 lg:py-20 xl:px-20">
+          <div className="min-w-0">
+            <a
+              href="/events"
+              className="mb-6 inline-block text-sm font-bold text-site underline decoration-red-500 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500"
+            >
+              ← All events
+            </a>
+            <h1
+              data-testid={testIds.TICKET_DETAILS_PAGE.HEADER}
+              className="break-words text-balance text-[clamp(2.5rem,4.5vw,5.5rem)] font-black uppercase leading-[0.95] tracking-[-0.055em]"
+            >
+              {event.title}
+            </h1>
+            {event.shortDescription && (
+              <p className="mt-6 max-w-xl border-l-4 border-red-500 pl-5 text-lg leading-relaxed sm:text-2xl">
+                {event.shortDescription}
+              </p>
+            )}
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              {openTickets && (
+                <a
+                  href="#tickets"
+                  className="inline-block bg-red-500 px-7 py-4 text-lg font-bold text-zinc-950 hover:bg-site focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500"
+                >
+                  Buy tickets ↓
+                </a>
+              )}
+              {externalUrl && (
+                <a
+                  href={externalUrl}
+                  className="inline-block bg-red-500 px-7 py-4 text-lg font-bold text-zinc-950 hover:bg-site focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500"
+                >
+                  Buy tickets
+                </a>
+              )}
+              {closed && (
+                <p className="border border-site/50 px-4 py-3">
+                  Registration is closed
+                </p>
+              )}
+            </div>
+          </div>
+          {imageUrl && (
+            <div className="mx-auto w-full max-w-[32rem] lg:mx-0 lg:ml-auto lg:max-w-[24rem]">
               <img
                 src={imageUrl}
-                alt={event.shortDescription || 'Lughole gig poster'}
-                className="max-h-[320px] sm:h-[530px] sm:max-h-[530px]"
+                alt={`${event.title} event poster`}
+                className="block h-auto max-h-[32rem] w-full object-contain"
               />
-              {/* <WixMediaImage
-                media={event.mainImage}
-                width={530}
-                height={530}
-                className="max-h-[320px] sm:h-[530px] sm:max-h-[530px]"
-              /> */}
             </div>
-            <div className="basis-1/2 text-left px-5 pb-4">
-              <span>
-                {formatDate(
-                  new Date(event.dateAndTimeSettings?.startDate!),
-                  event!.dateAndTimeSettings?.timeZoneId!
-                ) || event.dateAndTimeSettings?.formatted?.startDate}{' '}
-                | {event.location?.name}
-              </span>
-              <h1
-                data-testid={testIds.TICKET_DETAILS_PAGE.HEADER}
-                className="text-3xl sm:text-5xl my-2"
-              >
-                {event.title}
-              </h1>
-              <h3 className="my-4 sm:my-6">{event.shortDescription}</h3>
-              {event.registration?.status ===
-                wixEvents.RegistrationStatusStatus.OPEN_TICKETS && (
-                <a
-                  className="btn-main inline-block w-full sm:w-auto text-center"
-                  href={`/events/${event.slug}#tickets`}
-                >
-                  Buy Tickets
-                </a>
-              )}
-              {event.registration?.status ===
-                wixEvents.RegistrationStatusStatus.OPEN_EXTERNAL && (
-                <a
-                  className="btn-main inline-block w-full sm:w-auto text-center"
-                  href={event.registration.external!.url!}
-                >
-                  Buy Tickets
-                </a>
-              )}
-              {[
-                wixEvents.RegistrationStatusStatus.CLOSED_MANUALLY,
-                wixEvents.RegistrationStatusStatus.CLOSED_AUTOMATICALLY,
-              ].includes(event.registration?.status!) && (
-                <div>
-                  <p className="border-2 inline-block p-3">
-                    Registration is closed
-                    <br />
-                    <a href="/" className="underline">
-                      See other events
-                    </a>
-                  </p>
+          )}
+        </div>
+      </header>
+
+      <div
+        className={`mx-auto grid max-w-7xl gap-10 px-6 py-10 sm:px-12 sm:py-16 lg:gap-16 lg:px-20 ${
+          showTicketsTable
+            ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
+            : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
+        }`}
+      >
+        {(hasEventDescription(event) || !!schedule?.items?.length) && (
+          <div
+            className={`min-w-0 space-y-10 ${
+              showTicketsTable ? '' : 'order-2'
+            }`}
+          >
+            {hasEventDescription(event) && (
+              <section className="border-t-2 border-zinc-950 pt-5">
+                <h2 className="text-3xl font-black uppercase tracking-[-0.04em] sm:text-4xl">
+                  About the event
+                </h2>
+                <div className="font-helvetica mt-5 break-words text-base leading-relaxed sm:text-lg [&_a]:text-red-700 [&_a]:underline [&_a]:underline-offset-2 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6">
+                  <EventDescription event={event} />
                 </div>
-              )}
-            </div>
-          </div>
-          <div className="max-w-3xl mx-auto text-[14px] sm:text-base px-3 sm:px-0">
-            <h2 className="mt-7">TIME & LOCATION</h2>
-            <p className="font-helvetica">
-              {event.dateAndTimeSettings?.formatted?.dateAndTime}
-            </p>
-            <p className="font-helvetica">
-              {
-                // @ts-ignore
-                event.location?.address?.formatted!
-              }
-            </p>
-            {event.detailedDescription! !== '<p></p>' ? (
-              <>
-                <h2 className="mt-7">ABOUT THE EVENT</h2>
-                <div
-                  className="font-helvetica"
-                  dangerouslySetInnerHTML={{
-                    __html: event.detailedDescription! ?? '',
-                  }}
-                />
-              </>
-            ) : null}
+              </section>
+            )}
             {schedule?.items?.length ? (
-              <div className="mb-4 sm:mb-14">
-                <h2 className="mt-7">SCHEDULE</h2>
+              <section className="border-t-2 border-zinc-950 pt-5">
+                <h2 className="mb-3 text-3xl font-black uppercase tracking-[-0.04em] sm:text-4xl">
+                  Schedule
+                </h2>
                 <Schedule items={schedule.items} slug={event.slug!} />
-              </div>
+              </section>
             ) : null}
-            {event.registration?.external && (
-              <a
-                className="btn-main my-10 inline-block"
-                href={event.registration?.external.url!}
-              >
-                Buy Tickets
-              </a>
+          </div>
+        )}
+
+        <aside
+          className={`min-w-0 border-t-2 border-zinc-950 pt-5 ${
+            showTicketsTable ? '' : 'order-1'
+          }`}
+        >
+          <h2 className="text-3xl font-black uppercase tracking-[-0.04em] sm:text-4xl">
+            Time &amp; location
+          </h2>
+          <div className="mt-5 space-y-4 text-lg leading-relaxed">
+            {event.dateAndTimeSettings?.formatted?.dateAndTime && (
+              <p>{event.dateAndTimeSettings.formatted.dateAndTime}</p>
             )}
-            {[
-              wixEvents.RegistrationStatusStatus.CLOSED_MANUALLY,
-              wixEvents.RegistrationStatusStatus.OPEN_TICKETS,
-            ].includes(event.registration?.status!) && (
-              <div className="my-4 sm:my-10">
-                <h2 className="mt-7">TICKETS</h2>
-                <TicketsTable tickets={tickets!} event={event} />
-              </div>
+            {event.location?.name && (
+              <p className="font-bold">{event.location.name}</p>
             )}
-            <div className="my-4">
-              <h2 className="mt-7">Share this event</h2>
-              <div className="my-4 flex gap-2">
-                <a
-                  className="border-2 inline-flex items-center mb-1 mr-1 transition p-1 rounded-full text-white border-neutral-600 bg-neutral-600 hover:bg-neutral-700 hover:border-neutral-700"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href="https://facebook.com/sharer/sharer.php?u="
-                  aria-label="Share on Facebook"
+            <p className="break-words">
+              {typeof event.location?.address === 'object' &&
+              event.location.address
+                ? (event.location.address as { formatted?: string }).formatted
+                : event.location?.address}
+            </p>
+          </div>
+        </aside>
+
+        {showTicketsTable && (
+          <section
+            aria-label="Tickets"
+            className="min-w-0 border-t-2 border-zinc-950 pt-5 lg:col-span-2"
+          >
+            <h2 className="text-3xl font-black uppercase tracking-[-0.04em] sm:text-4xl">
+              Tickets
+            </h2>
+            <TicketsTable tickets={tickets ?? []} event={event} />
+          </section>
+        )}
+      </div>
+      {otherEvents.length > 0 && (
+        <section
+          className="mx-auto max-w-7xl px-6 pb-12 sm:px-12 sm:pb-16 lg:px-20"
+          aria-labelledby="other-events-heading"
+        >
+          <div className="border-t-2 border-zinc-950 pt-5">
+            <h2
+              id="other-events-heading"
+              className="text-3xl font-black uppercase tracking-[-0.04em] sm:text-4xl"
+            >
+              Other events
+            </h2>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {otherEvents.map((item) => (
+                <Link
+                  key={item._id}
+                  href={`/events/${item.slug}`}
+                  className="group min-w-0 border-b border-zinc-950 pb-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600"
                 >
-                  <svg
-                    aria-hidden="true"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 512 512"
-                    className="w-4 h-4"
-                  >
-                    <path d="M379 22v75h-44c-36 0-42 17-42 41v54h84l-12 85h-72v217h-88V277h-72v-85h72v-62c0-72 45-112 109-112 31 0 58 3 65 4z"></path>
-                  </svg>
-                </a>
-                <a
-                  className="border-2 inline-flex items-center mb-1 mr-1 transition p-1 rounded-full text-white border-neutral-600 bg-neutral-600 hover:bg-neutral-700 hover:border-neutral-700"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href={`https://twitter.com/intent/tweet?text=Premium%20punk%20coming%20up%20at%20The%20Lughole!:%20https://lughole.org/events/${event.slug}`}
-                  aria-label="Share on Twitter"
-                >
-                  <svg
-                    aria-hidden="true"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 512 512"
-                    className="w-4 h-4"
-                  >
-                    <path d="m459 152 1 13c0 139-106 299-299 299-59 0-115-17-161-47a217 217 0 0 0 156-44c-47-1-85-31-98-72l19 1c10 0 19-1 28-3-48-10-84-52-84-103v-2c14 8 30 13 47 14A105 105 0 0 1 36 67c51 64 129 106 216 110-2-8-2-16-2-24a105 105 0 0 1 181-72c24-4 47-13 67-25-8 24-25 45-46 58 21-3 41-8 60-17-14 21-32 40-53 55z"></path>
-                  </svg>
-                </a>
-              </div>
+                  {item.mainImage && (
+                    <img
+                      src={wixMedia.getScaledToFillImageUrl(
+                        item.mainImage,
+                        600,
+                        450,
+                        {}
+                      )}
+                      alt=""
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  )}
+                  {item.dateAndTimeSettings?.formatted?.dateAndTime && (
+                    <p className="mt-3 text-sm font-bold">
+                      {item.dateAndTimeSettings.formatted.dateAndTime}
+                    </p>
+                  )}
+                  <h3 className="mt-2 break-words text-xl font-black uppercase leading-tight group-hover:text-red-700 sm:text-2xl">
+                    {item.title}
+                  </h3>
+                </Link>
+              ))}
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="text-3xl w-full text-center p-9 box-border">
-          The event was not found
-        </div>
+        </section>
       )}
-    </div>
+    </article>
   );
 }

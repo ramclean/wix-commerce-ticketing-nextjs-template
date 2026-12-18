@@ -196,3 +196,68 @@ input[type='number'] {
   color: black;
   background-color: white;
 }
+
+/* Wix supplies the event description as HTML. Restore readable document spacing. */
+.event-description {
+  overflow-wrap: anywhere;
+}
+
+.event-description p,
+.event-description ul,
+.event-description ol,
+.event-description blockquote {
+  margin: 0 0 1em;
+}
+
+.event-description ul,
+.event-description ol {
+  padding-left: 1.5em;
+}
+
+.event-description ul {
+  list-style: disc;
+}
+
+.event-description ol {
+  list-style: decimal;
+}
+
+.event-description h1,
+.event-description h2,
+.event-description h3,
+.event-description h4 {
+  margin: 1.25em 0 0.5em;
+  font-size: 1.25em;
+  font-weight: bold;
+  overflow: visible;
+}
+
+.event-description a {
+  color: #fca5a5;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.product-rich-text p,
+.product-rich-text ul,
+.product-rich-text ol {
+  margin-bottom: 0.9em;
+}
+
+.product-rich-text ul,
+.product-rich-text ol {
+  padding-left: 1.5em;
+}
+
+.product-rich-text ul {
+  list-style: disc;
+}
+
+.product-rich-text ol {
+  list-style: decimal;
+}
+
+.product-rich-text a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

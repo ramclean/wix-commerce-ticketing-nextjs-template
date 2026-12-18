@@ -1,13 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-const membershipCards = [
-  { className: 'left-0 top-2 -rotate-6', alt: 'Lughole membership card' },
-  { className: 'left-[23%] top-0 rotate-3', alt: '' },
-  { className: 'left-[46%] top-3 -rotate-2', alt: '' },
-  { className: 'left-[69%] top-1 rotate-6', alt: '' },
-];
-
 const membershipDescription =
   "The Lughole is a private members club. To attend events and buy alcohol at the bar, you need to be a member or a member's guest. Members can sign in three guests. Membership runs annually and takes 48 hours to come into force.";
 
@@ -22,9 +15,9 @@ export function MembershipSection() {
         className="pointer-events-none absolute -right-40 top-0 h-[28rem] w-[28rem] rounded-full bg-red-500/20 blur-3xl"
       />
 
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:px-12 sm:py-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:px-20 lg:py-28">
+      <div className="relative grid w-full gap-12 px-6 py-16 sm:px-12 sm:py-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:px-20 lg:py-28">
         <div className="relative min-h-[560px] min-w-0 w-full overflow-hidden sm:min-h-[680px]">
-          <div className="absolute left-0 top-0 h-[74%] w-[88%] -rotate-2 overflow-hidden border-2 border-site/70 bg-black transition-transform duration-500 ease-out hover:rotate-0 sm:h-[78%] sm:w-[78%]">
+          <div className="absolute left-0 top-0 h-[74%] w-[88%] -rotate-2 overflow-hidden bg-black transition-transform duration-500 ease-out hover:rotate-0 sm:h-[78%] sm:w-[78%]">
             <Image
               src="/images/alPhotos/members.jpg"
               alt="Members gathered inside The Lughole"
@@ -35,30 +28,36 @@ export function MembershipSection() {
             />
           </div>
 
-          <div className="absolute bottom-0 right-0 h-44 w-[90%] sm:h-56 sm:w-[78%]">
-            <div
-              aria-hidden="true"
-              className="absolute inset-3 rotate-3 bg-red-500 sm:inset-4"
-            />
-            {membershipCards.map(({ className, alt }) => (
+          <div className="absolute bottom-[3%] right-[4%] aspect-[1.65] w-[68%]">
+            <div className="absolute left-[2%] top-[10%] w-[68%] -rotate-[9deg] drop-shadow-[4px_8px_8px_rgba(0,0,0,0.65)]">
               <Image
-                key={className}
                 src="/images/alPhotos/membershipCard.jpg"
-                alt={alt}
-                width={1000}
-                height={650}
-                loading="lazy"
-                sizes="(max-width: 640px) 38vw, 17vw"
-                className={`absolute h-auto w-[43%] border-2 border-black shadow-[5px_5px_0_rgba(0,0,0,0.8)] transition-transform duration-500 ease-out hover:z-20 hover:rotate-0 hover:scale-110 ${className}`}
+                alt="Lughole membership card"
+                unoptimized
+                width={999}
+                height={620}
+                className="block h-auto w-full"
+                style={{ clipPath: 'inset(1.2% round 8% / 13%)' }}
               />
-            ))}
+            </div>
+            <div className="absolute left-[30%] top-[29%] w-[68%] rotate-[7deg] drop-shadow-[4px_8px_8px_rgba(0,0,0,0.7)]">
+              <Image
+                src="/images/alPhotos/membershipCard.jpg"
+                alt=""
+                unoptimized
+                width={999}
+                height={620}
+                className="block h-auto w-full"
+                style={{ clipPath: 'inset(1.2% round 8% / 13%)' }}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="relative min-w-0 w-full max-w-xl lg:pb-10">
+        <div className="relative min-w-0 w-full lg:pb-10">
           <h2
             id="membership-heading"
-            className="max-w-full break-words text-5xl font-black uppercase leading-[0.82] tracking-[-0.06em] text-site sm:text-7xl lg:whitespace-nowrap lg:text-[clamp(3.5rem,5.5vw,6.5rem)]"
+            className="max-w-full overflow-visible break-words text-[clamp(2.6rem,7vw,7rem)] font-black uppercase leading-[0.9] tracking-[-0.06em] text-site lg:text-[clamp(3rem,5.2vw,7rem)]"
           >
             Membership
           </h2>
